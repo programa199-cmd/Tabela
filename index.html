@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão de Escalas</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #fdf2f5; 
+            --white: #ffffff;
+            --deep-pink: #ad1457;
+            --soft-pink: #fce4ec;
+            --text-gray: #757575;
+            --amber-warn: #ff8f00;
+            --green-confirm: #2e7d32;
+            --blue-notify: #1565c0;
+            --bg-body: #f4f7f6;
+        }
+
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-body); margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+        .signature { position: absolute; top: 10px; left: 10px; font-size: 0.6rem; color: var(--deep-pink); font-weight: bold; opacity: 0.6; }
+        
+        header { margin-top: 40px; text-align: center; width: 100%; margin-bottom: 20px; }
+        header h1 { margin: 0; font-size: 1.2rem; color: var(--deep-pink); letter-spacing: 1px; font-weight: 400; text-transform: uppercase; }
+        
+        .ccb-logo-main { font-size: 2.8rem; font-weight: 900; color: var(--deep-pink); letter-spacing: 10px; margin-bottom: 20px; }
+        .container { width: 95%; max-width: 450px; padding-bottom: 120px; }
+
+        #menu-inicial { display: flex; flex-direction: column; gap: 15px; align-items: center; }
+        .main-card { background: var(--white); width: 100%; padding: 40px 0; border-radius: 30px; text-align: center; box-shadow: 0 10px 20px rgba(173,20,87,0.1); cursor: pointer; border: 1px solid var(--soft-pink); transition: transform 0.2s; }
+        .main-card:active { transform: scale(0.98); }
+        .main-card i { font-size: 3.5rem; color: var(--deep-pink); margin-bottom: 10px; }
+        .adm-btn { background: transparent; padding: 10px 40px; border-radius: 20px; border: 1px solid var(--deep-pink); color: var(--deep-pink); font-size: 0.8rem; font-weight: bold; cursor: pointer; margin-top: 20px; }
+
+        .tabs-wrapper { overflow-x: auto; margin-bottom: 20px; border-radius: 15px; background: #e0e0e0; padding: 4px; }
+        .tabs-container { display: flex; gap: 4px; }
+        .tab-btn { flex: 1; border: none; background: none; padding: 10px 5px; border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: 0.3s; }
+        .tab-btn i { font-size: 1.2rem; margin-bottom: 3px; color: #666; }
+        .tab-btn span { font-size: 0.65rem; font-weight: 600; color: #666; text-transform: uppercase; }
+        .tab-btn.active { background: var(--white); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .tab-btn.active i, .tab-btn.active span { color: var(--deep-pink); }
+
+        .adm-section-card { background: var(--white); border-radius: 20px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 15px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.7rem; font-weight: 700; color: var(--text-gray); margin-bottom: 6px; text-transform: uppercase; }
+        .adm-input { width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid #eee; background: #fafafa; font-size: 0.9rem; box-sizing: border-box; font-family: inherit; }
+
+        .days-selector { display: flex; justify-content: space-between; gap: 5px; margin: 10px 0 15px 0; }
+        .day-chip { flex: 1; padding: 10px 0; border-radius: 8px; background: #eee; text-align: center; font-size: 0.7rem; font-weight: bold; cursor: pointer; }
+        .day-chip.selected { background: var(--deep-pink); color: white; }
+
+        #view-rodizio, #view-adm, #view-login { display: none; width: 100%; }
+        .rodizio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+        .item-card { background: white; padding: 10px 5px; border-radius: 12px; text-align: center; border: 1px solid var(--soft-pink); font-size: 0.7rem; font-weight: bold; color: var(--text-gray); cursor: pointer; }
+        .item-card.active { background: var(--deep-pink); color: white; }
+
+        .month-header { background:var(--soft-pink); color:var(--deep-pink); padding:8px 15px; font-weight:bold; font-size:0.8rem; margin-top:15px; border-radius:10px; }
+        .date-row { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid #f0f0f0; background: white; }
+        .name-pill { flex-grow: 1; margin-left: 15px; padding: 10px; border-radius: 15px; text-align: center; font-size: 0.85rem; background: #fdfdfd; border: 1px solid #eee; color: #444; cursor: pointer; transition: 0.3s; }
+        .name-pill.confirmado { border-color: var(--green-confirm) !important; background: #f1f8e9 !important; color: var(--green-confirm); font-weight: bold; }
+        .name-pill.em-troca { border-color: var(--amber-warn) !important; background: #fffdf0 !important; color: var(--amber-warn); font-weight: bold; animation: pulse 2s infinite; }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+        .btn-primary { width: 100%; background: var(--deep-pink); color: white; border: none; padding: 14px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+
+        .overlay-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1000; align-items:center; justify-content:center; backdrop-filter: blur(2px); }
+        .modal-content { background:white; width:85%; max-width:320px; padding:25px; border-radius:30px; text-align:center; animation: fadeIn 0.3s; }
+        .modal-option-btn { width:100%; padding:15px; border-radius:15px; font-weight:bold; margin-bottom:10px; display:flex; align-items:center; justify-content:center; gap:10px; border:1px solid #eee; background:#f9f9f9; cursor:pointer; font-family: inherit; font-size: 0.85rem; }
+        
+        .btn-confirm-action { background: var(--deep-pink); color: white; border: none; }
+        .btn-cancel-action { background: #eee; color: #666; border: none; }
+
+        .btn-float { position: fixed; right: 20px; bottom: 85px; width: 50px; height: 50px; border-radius: 50%; display: none; align-items: center; justify-content: center; color: white; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 100; background: var(--deep-pink); }
+        .badge-ccb { position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px; border-radius: 50%; background: var(--white); color: var(--deep-pink); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.8rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 2px solid var(--deep-pink); z-index: 100; pointer-events: none; }
+
+        #snackbar { visibility:hidden; position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#333; color:white; padding:12px 25px; border-radius:30px; font-size:0.8rem; z-index:2000; }
+        #loading-overlay { position: fixed; inset: 0; background: white; z-index: 9999; display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--deep-pink); }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div id="loading-overlay"><div class="ccb-logo-main">CCB</div><p>Sincronizando ambiente...</p></div>
+<div class="signature">by: TL</div>
+
+<header><h1>Gestão de Escalas</h1></header>
+
+<div class="container">
+    <div id="menu-inicial">
+        <div class="ccb-logo-main">CCB</div>
+        <div class="main-card" onclick="abrirView('rodizio')">
+            <i class="material-icons">piano</i>
+            <div style="font-weight: bold; color: var(--deep-pink)">VER RODÍZIO</div>
+        </div>
+        <button class="adm-btn" onclick="abrirLogin()">PAINEL ADMINISTRATIVO</button>
+    </div>
+
+    <div id="view-login">
+        <div class="adm-section-card" style="text-align: center;">
+            <h3 style="color:var(--deep-pink); margin-bottom: 25px;">Acesso Restrito</h3>
+            <input type="text" id="user-login" placeholder="Usuário" class="adm-input" style="text-align: center; margin-bottom: 10px;">
+            <input type="password" id="pass-login" placeholder="Senha" class="adm-input" style="text-align: center; margin-bottom: 15px;">
+            <button onclick="validarLogin()" class="btn-primary">ENTRAR</button>
+            <div style="margin-top: 25px;"><i class="material-icons" style="color: gray; cursor: pointer;" onclick="irHome()">home</i></div>
+        </div>
+    </div>
+
+    <div id="view-rodizio">
+        <div id="area-avisos"></div>
+        <div class="search-area" style="background: white; padding: 12px; border-radius: 15px; display: flex; align-items: center; gap: 10px; margin-bottom: 15px; border: 1px solid var(--soft-pink);">
+            <i class="material-icons" style="color: var(--deep-pink)">search</i>
+            <input type="text" id="inputBusca" placeholder="Filtrar por nome..." onkeyup="buscarMinhaEscala()" style="border:none; outline:none; width:100%;">
+        </div>
+        <div class="rodizio-grid" id="grid-igrejas"></div>
+        <div id="display-content"></div>
+    </div>
+
+    <div id="view-adm">
+        <div class="tabs-wrapper">
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="switchTab(event, 'tab-periodo')"><i class="material-icons">event</i><span>Período</span></button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-comuns')"><i class="material-icons">account_balance</i><span>Comuns</span></button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-lista')"><i class="material-icons">list_alt</i><span>Escala</span></button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-avisos')"><i class="material-icons">campaign</i><span>Avisos</span></button>
+            </div>
+        </div>
+
+        <div id="tab-periodo" class="tab-content active">
+            <div class="adm-section-card">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group"><label>Mês Início</label><input type="number" id="cfg-mes-ini" class="adm-input" min="1" max="12"></div>
+                    <div class="form-group"><label>Ano Início</label><input type="number" id="cfg-ano-ini" class="adm-input"></div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group"><label>Mês Fim</label><input type="number" id="cfg-mes-fim" class="adm-input" min="1" max="12"></div>
+                    <div class="form-group"><label>Ano Fim</label><input type="number" id="cfg-ano-fim" class="adm-input"></div>
+                </div>
+                <button onclick="salvarConfigPeriodo()" class="btn-primary">ATUALIZAR PERÍODO</button>
+            </div>
+        </div>
+
+        <div id="tab-comuns" class="tab-content">
+            <div class="adm-section-card">
+                <input type="hidden" id="edit-comum-id">
+                <div class="form-group"><label id="lbl-comum">Nova Congregação</label><input type="text" id="new-igr-name" class="adm-input" placeholder="Ex: Central"></div>
+                <div class="form-group"><label>Horário</label><input type="time" id="new-igr-time" class="adm-input" value="19:30"></div>
+                <label style="font-size: 0.7rem; font-weight: 700; color: var(--text-gray);">DIAS DE CULTO:</label>
+                <div class="days-selector">
+                    <div class="day-chip" data-day="0" onclick="toggleDayChip(this)">D</div><div class="day-chip" data-day="1" onclick="toggleDayChip(this)">S</div>
+                    <div class="day-chip" data-day="2" onclick="toggleDayChip(this)">T</div><div class="day-chip" data-day="3" onclick="toggleDayChip(this)">Q</div>
+                    <div class="day-chip" data-day="4" onclick="toggleDayChip(this)">Q</div><div class="day-chip" data-day="5" onclick="toggleDayChip(this)">S</div>
+                    <div class="day-chip" data-day="6" onclick="toggleDayChip(this)">S</div>
+                </div>
+                <button onclick="adicionarComumNova()" id="btn-salvar-comum" class="btn-primary" style="background: var(--green-confirm);">SALVAR REGISTRO</button>
+                <button onclick="cancelarEdicao()" id="btn-cancelar-comum" class="btn-primary" style="background: gray; margin-top:8px; display:none;">DESCARTAR ALTERAÇÕES</button>
+                <div id="lista-igrejas-dias" style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;"></div>
+            </div>
+        </div>
+
+        <div id="tab-lista" class="tab-content">
+            <div class="adm-section-card">
+                <div class="form-group"><label>Selecione a Unidade</label><select id="select-igreja-org" class="adm-input" onchange="carregarTextoLista(this.value)"></select></div>
+                <div class="form-group"><label>Corpo de Organistas (Nomes separados por vírgula)</label><textarea id="txt-organistas" class="adm-input" style="height: 150px;"></textarea></div>
+                <button onclick="salvarListaOrganistas()" class="btn-primary">SALVAR ESCALA PERMANENTE</button>
+            </div>
+        </div>
+
+        <div id="tab-avisos" class="tab-content">
+            <div class="adm-section-card">
+                <label style="display: block; font-size: 0.7rem; font-weight: 700; color: var(--text-gray); margin-bottom: 10px;">COMUNICADO INSTITUCIONAL</label>
+                <textarea id="txt-aviso-geral" class="adm-input" style="height: 120px;"></textarea>
+                <button onclick="salvarAvisoAdm()" class="btn-primary">PUBLICAR AVISO</button>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 20px;"><i class="material-icons" style="color: gray; cursor: pointer;" onclick="irHome()">home</i></div>
+    </div>
+</div>
+
+<div id="modal-opcoes" class="overlay-modal" onclick="fecharModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h2 id="modal-nome" style="color:var(--deep-pink); margin:0 0 5px 0;">Organista</h2>
+        <p id="modal-info-igr" style="font-size: 0.8rem; color: gray; margin-bottom: 20px;"></p>
+        <div id="modal-btns"></div>
+        <p onclick="fecharModal()" style="color:gray; font-size:0.8rem; margin-top:15px; cursor:pointer">Fechar</p>
+    </div>
+</div>
+
+<div id="modal-assumir" class="overlay-modal">
+    <div class="modal-content">
+        <h3 style="margin-top:0; color:var(--deep-pink)">Confirmar Voluntariado</h3>
+        <p style="font-size:0.8rem; color:gray">Informe seu nome para assumir esta escala:</p>
+        <input type="text" id="input-nome-voluntaria" class="adm-input" placeholder="Nome Completo" style="margin-bottom:20px; text-align:center">
+        <div style="display:flex; gap:10px">
+            <button onclick="fecharModalAssumir()" class="modal-option-btn" style="background:#eee; border:none">CANCELAR</button>
+            <button onclick="processarAssumir()" class="modal-option-btn" style="background:var(--green-confirm); color:white; border:none">CONFIRMAR</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-delete" class="overlay-modal">
+    <div class="modal-content">
+        <i class="material-icons" style="color:red; font-size:3rem">warning</i>
+        <h3 style="margin:10px 0">Remover Unidade?</h3>
+        <p id="txt-delete-info" style="font-size:0.85rem; color:gray; margin-bottom:20px"></p>
+        <div style="display:flex; gap:10px">
+            <button onclick="document.getElementById('modal-delete').style.display='none'" class="modal-option-btn" style="background:#eee; border:none">MANTER</button>
+            <button id="btn-confirm-del" class="modal-option-btn" style="background:red; color:white; border:none">REMOVER</button>
+        </div>
+    </div>
+</div>
+
+<div class="btn-float" id="btn-home" onclick="irHome()"><i class="material-icons">home</i></div>
+<div class="badge-ccb">CCB</div>
+<div id="snackbar"></div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAXl2Mddmwi0sZPQCE7iSkDWMat7vEh6Xc",
+        authDomain: "escala-de-organistas.firebaseapp.com",
+        databaseURL: "https://escala-de-organistas-default-rtdb.firebaseio.com",
+        projectId: "escala-de-organistas",
+        storageBucket: "escala-de-organistas.firebasestorage.app",
+        messagingSenderId: "188955596026",
+        appId: "1:188955596026:web:8638aa9ac7ac34f5352543"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+    const appRef = ref(db, 'app_data/');
+
+    signInAnonymously(auth).catch((error) => console.error("Proteção Ativa:", error));
+
+    window.config = { mesIni: 0, anoIni: 2026, mesFim: 11, anoFim: 2026 };
+    window.igrejas = []; window.listas = {}; window.regras = {}; window.horarios = {}; 
+    window.confirmados = []; window.trocasAtivas = []; window.avisoGeral = ""; window.excecoes = {};
+
+    onValue(appRef, (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+            Object.assign(window, data);
+            if(!window.confirmados) window.confirmados = [];
+            if(!window.trocasAtivas) window.trocasAtivas = [];
+            if(!window.excecoes) window.excecoes = {};
+        }
+        renderGridIgrejas();
+        renderizarAviso();
+        if(document.getElementById('view-adm').style.display === 'block') window.atualizarUIAdm();
+        const activeCard = document.querySelector('.item-card.active');
+        if(activeCard) gerarEscala(activeCard, activeCard.innerText);
+        document.getElementById('loading-overlay').style.display = 'none';
+    });
+
+    window.salvarDados = () => {
+        set(appRef, {
+            config: window.config, igrejas: window.igrejas, listas: window.listas,
+            regras: window.regras, horarios: window.horarios, avisoGeral: window.avisoGeral,
+            confirmados: window.confirmados, trocasAtivas: window.trocasAtivas, excecoes: window.excecoes
+        });
+    };
+
+    window.toggleStatus = (tipo) => {
+        const id = window.dadosSelecao.idElemento;
+        if(tipo === 'conf') {
+            if(window.confirmados.includes(id)) {
+                window.confirmados = window.confirmados.filter(i => i !== id);
+                delete window.excecoes[id];
+            } else {
+                window.confirmados.push(id);
+                toast("Presença confirmada!");
+            }
+        } else if(tipo === 'troca') {
+            if(window.trocasAtivas.includes(id)) {
+                window.trocasAtivas = window.trocasAtivas.filter(i => i !== id);
+                toast("Solicitação cancelada.");
+            } else {
+                prepararTroca();
+                return; 
+            }
+        }
+        window.salvarDados();
+        fecharModal();
+    };
+
+    window.processarAssumir = () => {
+        const nome = document.getElementById('input-nome-voluntaria').value.trim();
+        if(!nome) return toast("Informe seu nome profissional");
+        const { idElemento } = window.dadosSelecao;
+        window.trocasAtivas = (window.trocasAtivas || []).filter(id => id !== idElemento);
+        if(!window.confirmados.includes(idElemento)) window.confirmados.push(idElemento);
+        window.excecoes[idElemento] = nome;
+        window.salvarDados();
+        fecharModalAssumir();
+        fecharModal();
+        toast("Escala atualizada com sucesso!");
+    };
+
+    window.salvarConfigPeriodo = () => {
+        window.config.mesIni = parseInt(document.getElementById('cfg-mes-ini').value) - 1;
+        window.config.anoIni = parseInt(document.getElementById('cfg-ano-ini').value);
+        window.config.mesFim = parseInt(document.getElementById('cfg-mes-fim').value) - 1;
+        window.config.anoFim = parseInt(document.getElementById('cfg-ano-fim').value);
+        window.salvarDados();
+        toast("Cronograma de datas atualizado.");
+    };
+
+    window.adicionarComumNova = () => {
+        const nome = document.getElementById('new-igr-name').value.trim();
+        const idEdicao = document.getElementById('edit-comum-id').value;
+        const chips = document.querySelectorAll('.tab-content.active .day-chip.selected');
+        if(!nome || chips.length === 0) return toast("Campos obrigatórios pendentes.");
+        if(idEdicao && idEdicao !== nome) {
+            window.igrejas = window.igrejas.filter(i => i !== idEdicao);
+            window.listas[nome] = window.listas[idEdicao];
+            delete window.listas[idEdicao]; delete window.regras[idEdicao]; delete window.horarios[idEdicao];
+        }
+        if(!window.igrejas.includes(nome)) window.igrejas.push(nome);
+        window.regras[nome] = Array.from(chips).map(c => parseInt(c.dataset.day));
+        window.horarios[nome] = document.getElementById('new-igr-time').value;
+        window.salvarDados();
+        toast("Registro salvo no banco de dados.");
+        cancelarEdicao();
+    };
+
+    window.salvarListaOrganistas = () => {
+        const igr = document.getElementById('select-igreja-org').value;
+        const txt = document.getElementById('txt-organistas').value;
+        if(!igr) return toast("Selecione uma unidade de serviço.");
+        window.listas[igr] = txt.split(',').map(n => n.trim()).filter(n => n !== "");
+        window.salvarDados();
+        toast("Corpo de organistas atualizado.");
+    };
+
+    window.salvarAvisoAdm = () => {
+        window.avisoGeral = document.getElementById('txt-aviso-geral').value;
+        window.salvarDados();
+        toast("Comunicado publicado.");
+    };
+</script>
+
+<script>
+    function switchTab(evt, tabId) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        evt.currentTarget.classList.add('active');
+        if(tabId === 'tab-comuns' || tabId === 'tab-lista') window.atualizarUIAdm();
+    }
+
+    function toggleDayChip(el) { el.classList.toggle('selected'); }
+    function irHome() { location.reload(); }
+    function fecharModal() { document.getElementById('modal-opcoes').style.display='none'; }
+    function fecharModalAssumir() { document.getElementById('modal-assumir').style.display='none'; }
+
+    function abrirModal(nome, data, igreja, idElemento) {
+        window.dadosSelecao = { nome, data, igreja, idElemento };
+        const isTroca = (window.trocasAtivas || []).includes(idElemento);
+        const isConf = (window.confirmados || []).includes(idElemento);
+        const h = window.horarios[igreja] || '19:30';
+
+        document.getElementById('modal-nome').innerText = window.excecoes[idElemento] || nome;
+        document.getElementById('modal-info-igr').innerText = `CCB ${igreja} às ${h} - ${data}`;
+        
+        let btns = "";
+        if(isTroca) {
+            btns += `<button onclick="document.getElementById('modal-assumir').style.display='flex'" class="modal-option-btn" style="background:#e8f5e9; border:1px solid var(--green-confirm)">
+                        <i class="material-icons" style="color:var(--green-confirm)">person_add</i> AUXILIAR NESTA DATA (Assumir)</button>`;
+            btns += `<button onclick="window.toggleStatus('troca')" class="modal-option-btn">
+                        <i class="material-icons">close</i> Cancelar Solicitação de Auxílio</button>`;
+        } else {
+            btns += `<button onclick="window.toggleStatus('conf')" class="modal-option-btn">
+                        <i class="material-icons" style="color:${isConf ? 'gray' : 'var(--green-confirm)'}">${isConf ? 'cancel' : 'check_circle'}</i> 
+                        ${isConf ? 'Revogar Confirmação' : 'Confirmar Presença'}</button>`;
+            btns += `<button onclick="prepararTroca()" class="modal-option-btn" style="border:1px solid var(--amber-warn)">
+                        <i class="material-icons" style="color:var(--amber-warn)">swap_horiz</i> Solicitar Auxílio / Permuta</button>`;
+        }
+        btns += `<button onclick="abrirLembreteAgenda()" class="modal-option-btn"><i class="material-icons" style="color:var(--blue-notify)">notifications</i> Adicionar à Agenda</button>`;
+        
+        document.getElementById('modal-btns').innerHTML = btns;
+        document.getElementById('modal-opcoes').style.display = 'flex';
+    }
+
+    function prepararTroca() {
+        const id = window.dadosSelecao.idElemento;
+        if(!window.trocasAtivas.includes(id)) {
+            window.trocasAtivas.push(id);
+            window.salvarDados();
+            toast("Solicitação enviada. Aguardando auxílio.");
+        }
+        fecharModal();
+    }
+
+    function abrirLembreteAgenda() {
+        const { data, igreja, nome } = window.dadosSelecao;
+        const h = window.horarios[igreja] || '19:30';
+        const ano = window.config.anoIni;
+        const p = data.split('/');
+        const dataISO = ano + p[1] + p[0];
+        const horaISO = h.replace(':', '') + '00';
+        const url = `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Tocar na CCB '+igreja)}&dates=${dataISO}T${horaISO}/${dataISO}T${horaISO}&details=${encodeURIComponent('Escala: '+nome)}&location=${encodeURIComponent('CCB '+igreja)}&sf=true&output=xml`;
+        window.open(url, '_blank');
+        fecharModal();
+    }
+
+    function abrirView(id) {
+        document.getElementById('menu-inicial').style.display='none';
+        document.getElementById('view-rodizio').style.display='block';
+        document.getElementById('btn-home').style.display='flex';
+    }
+
+    function abrirLogin() {
+        document.getElementById('menu-inicial').style.display='none';
+        document.getElementById('view-login').style.display='block';
+    }
+
+    function validarLogin() {
+        if(document.getElementById('user-login').value==='admin' && document.getElementById('pass-login').value==='ccb123') {
+            document.getElementById('view-login').style.display='none';
+            document.getElementById('view-adm').style.display='block';
+            window.atualizarUIAdm();
+        } else toast("Credenciais incorretas.");
+    }
+
+    window.atualizarUIAdm = () => {
+        document.getElementById('cfg-mes-ini').value = (window.config.mesIni || 0) + 1;
+        document.getElementById('cfg-ano-ini').value = window.config.anoIni || 2026;
+        document.getElementById('cfg-mes-fim').value = (window.config.mesFim || 11) + 1;
+        document.getElementById('cfg-ano-fim').value = window.config.anoFim || 2026;
+
+        const sel = document.getElementById('select-igreja-org');
+        const listaComuns = document.getElementById('lista-igrejas-dias');
+        sel.innerHTML = '<option value="">Selecione Unidade...</option>';
+        listaComuns.innerHTML = '<h4>UNIDADES CADASTRADAS</h4>';
+        
+        (window.igrejas || []).sort().forEach(i => {
+            const h = window.horarios[i] || '19:30';
+            sel.innerHTML += `<option value="${i}">${i}</option>`;
+            listaComuns.innerHTML += `<div style="background:#f1f3f4; padding:8px; border-radius:8px; margin-bottom:5px; font-size:0.8rem; display:flex; justify-content:space-between; align-items:center;">
+                <span><b>${i}</b> (${h})</span>
+                <div>
+                    <i class="material-icons" style="font-size:1.2rem; color:var(--deep-pink); cursor:pointer; margin-right:10px" onclick="editarComum('${i}')">edit</i>
+                    <i class="material-icons" style="font-size:1.2rem; color:red; cursor:pointer" onclick="removerComum('${i}')">delete</i>
+                </div>
+            </div>`;
+        });
+    };
+
+    window.editarComum = (nome) => {
+        document.getElementById('lbl-comum').innerText = "Modo Edição: " + nome;
+        document.getElementById('edit-comum-id').value = nome;
+        document.getElementById('new-igr-name').value = nome;
+        document.getElementById('new-igr-time').value = window.horarios[nome] || '19:30';
+        document.querySelectorAll('.day-chip').forEach(c => {
+            c.classList.toggle('selected', (window.regras[nome] || []).includes(parseInt(c.dataset.day)));
+        });
+        document.getElementById('btn-cancelar-comum').style.display = "block";
+    };
+
+    function cancelarEdicao() {
+        document.getElementById('lbl-comum').innerText = "Nova Congregação";
+        document.getElementById('edit-comum-id').value = "";
+        document.getElementById('new-igr-name').value = "";
+        document.querySelectorAll('.day-chip').forEach(c => c.classList.remove('selected'));
+        document.getElementById('btn-cancelar-comum').style.display = "none";
+    }
+
+    window.removerComum = (nome) => {
+        document.getElementById('txt-delete-info').innerText = `Deseja remover o registro de ${nome}? Esta ação é irreversível.`;
+        document.getElementById('modal-delete').style.display = 'flex';
+        document.getElementById('btn-confirm-del').onclick = () => {
+            window.igrejas = window.igrejas.filter(i => i !== nome);
+            delete window.listas[nome]; delete window.regras[nome]; delete window.horarios[nome];
+            window.salvarDados();
+            document.getElementById('modal-delete').style.display = 'none';
+            toast("Registro removido.");
+        };
+    };
+
+    function carregarTextoLista(igr) {
+        document.getElementById('txt-organistas').value = (window.listas[igr] || []).join(', ');
+    }
+
+    function renderGridIgrejas() {
+        const g = document.getElementById('grid-igrejas');
+        if(!g) return;
+        const currentActive = document.querySelector('.item-card.active')?.innerText;
+        g.innerHTML = "";
+        (window.igrejas || []).sort().forEach(igr => {
+            const activeClass = igr === currentActive ? 'active' : '';
+            g.innerHTML += `<div class="item-card ${activeClass}" onclick="gerarEscala(this, '${igr}')">${igr}</div>`;
+        });
+    }
+
+    function gerarEscala(el, igreja) {
+        document.querySelectorAll('.item-card').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        const display = document.getElementById('display-content');
+        let html = "";
+        let globalIdx = 0;
+        const nomes = window.listas[igreja] || [];
+        const diasSemanaTexto = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+
+        for(let a = window.config.anoIni; a <= window.config.anoFim; a++) {
+            for (let m = 0; m <= 11; m++) {
+                if (a === window.config.anoIni && m < window.config.mesIni) continue;
+                if (a === window.config.anoFim && m > window.config.mesFim) continue;
+
+                let temp = "";
+                let diasMes = new Date(a, m+1, 0).getDate();
+                for (let d = 1; d <= diasMes; d++) {
+                    let dt = new Date(a, m, d);
+                    if ((window.regras[igreja] || []).includes(dt.getDay())) {
+                        let idU = `ref-${igreja}-${a}-${m}-${d}`;
+                        let nomeOriginal = nomes[globalIdx % nomes.length] || "---";
+                        let nomeExibido = window.excecoes[idU] || nomeOriginal;
+                        let dataF = `${d.toString().padStart(2,'0')}/${(m+1).toString().padStart(2,'0')}`;
+                        let diaSemana = diasSemanaTexto[dt.getDay()];
+                        
+                        let st = ""; let icons = "";
+                        if((window.confirmados || []).includes(idU)) { st = "confirmado"; icons += " ✅"; }
+                        if((window.trocasAtivas || []).includes(idU)) { st = "em-troca"; icons += " 🔄"; }
+
+                        temp += `<div class="date-row">
+                            <div style="display: flex; flex-direction: column; align-items: center; min-width: 50px;">
+                                <div style="font-size:0.75rem; color:#333; font-weight: bold;">${dataF}</div>
+                                <div style="font-size:0.55rem; color:var(--deep-pink); text-transform: uppercase; font-weight: 600; margin-top: 2px;">${diaSemana}</div>
+                            </div>
+                            <div class="name-pill ${st}" onclick="abrirModal('${nomeOriginal}', '${dataF}', '${igreja}', '${idU}')">${nomeExibido}${icons}</div>
+                        </div>`;
+                        globalIdx++;
+                    }
+                }
+                if(temp) {
+                    const meses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+                    html += `<div class="month-header">${meses[m]} / ${a}</div>${temp}`;
+                }
+            }
+        }
+        display.innerHTML = html || "<p style='text-align:center; padding:20px;'>Nenhuma unidade ativa no período selecionado.</p>";
+    }
+
+    function renderizarAviso() {
+        const area = document.getElementById('area-avisos');
+        area.innerHTML = window.avisoGeral ? `<div style="background:#fff9c4; padding:12px; border-radius:10px; margin-bottom:15px; font-size:0.8rem; border-left:4px solid var(--amber-warn)"><b>📢 COMUNICADO:</b> ${window.avisoGeral}</div>` : "";
+    }
+
+    function buscarMinhaEscala() {
+        let q = document.getElementById('inputBusca').value.toLowerCase();
+        let rows = document.getElementsByClassName('date-row');
+        for (let r of rows) {
+            let nome = r.querySelector('.name-pill').innerText.toLowerCase();
+            r.style.display = nome.includes(q) ? "flex" : "none";
+        }
+    }
+
+    function toast(m) {
+        const s = document.getElementById("snackbar");
+        s.innerText = m; s.style.visibility = "visible";
+        setTimeout(() => s.style.visibility = "hidden", 2500);
+    }
+</script>
+</body>
+</html>
